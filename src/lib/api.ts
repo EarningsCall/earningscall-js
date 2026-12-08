@@ -5,6 +5,7 @@ import {
   InsufficientApiAccessError,
   InternalServerError,
   NotFoundError,
+  SubscriptionPausedError,
   TooManyRequestsError,
   UnauthorizedError,
   UnexpectedError,
@@ -55,6 +56,61 @@ function getHeaders(): { [key: string]: string } {
   };
 }
 
+const SUBSCRIPTION_PAUSED = 'subscription_paused';
+
+async function readErrorBody(
+  response: Response,
+): Promise<Record<string, unknown>> {
+  try {
+    // Read a clone, so the body is still readable on the error's `response`.
+    const body: unknown = await response.clone().json();
+    return body !== null && typeof body === 'object' && !Array.isArray(body)
+      ? (body as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+function nonEmptyString(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+}
+
+/**
+ * Throws `SubscriptionPausedError` for the API's answer to a key whose subscription is
+ * paused: a 403 with `x-error-code: subscription_paused`, or that code in its JSON body.
+ *
+ * Checked before `handleErrorStatusCodes`, for every request, so a paused customer is
+ * never told their access is insufficient or that they should upgrade: the key is
+ * right, it just needs a resume.
+ */
+async function throwIfSubscriptionPaused(response: Response): Promise<void> {
+  if (response.status !== 403) {
+    return;
+  }
+  const body = await readErrorBody(response);
+  if (
+    response.headers.get('x-error-code') !== SUBSCRIPTION_PAUSED &&
+    body.code !== SUBSCRIPTION_PAUSED
+  ) {
+    return;
+  }
+  const resumeUrl = `https://${DOMAIN}/subscriptions`;
+  // The server's sentence comes first: it can be reworded without a new release.
+  const reason =
+    nonEmptyString(body.error) ??
+    `Your subscription is paused. Resume it at ${resumeUrl} to restore API access.`;
+  throw new SubscriptionPausedError(
+    `${reason} Your API key stays the same, so your code works again as soon as you resume.`,
+    response,
+    {
+      resumeUrl,
+      documentationUrl: nonEmptyString(body.documentation_url),
+      requestId: nonEmptyString(body.request_id),
+    },
+  );
+}
+
 export function handleErrorStatusCodes(response: Response) {
   if (response.status === 401) {
     throw new UnauthorizedError(response);
@@ -101,6 +157,7 @@ export async function doGet(
     method: 'GET',
     headers: getHeaders(),
   });
+  await throwIfSubscriptionPaused(response);
   handleErrorStatusCodes(response);
   return response;
 }
@@ -169,6 +226,7 @@ export async function downloadAudioFile(
   const response = await fetch(url, {
     headers: getHeaders(),
   });
+  await throwIfSubscriptionPaused(response);
   handleErrorStatusCodes(response);
   const responseHeaders = response.headers;
   const contentLength = Number(responseHeaders.get('Content-Length'));

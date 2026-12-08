@@ -328,3 +328,30 @@ Output
   ...
 ]
 ```
+
+
+### Paused Subscriptions
+
+While your subscription is paused, every request throws `SubscriptionPausedError`:
+
+```
+SubscriptionPausedError: Your subscription is paused. Resume it at https://earningscall.biz/subscriptions to restore API access. Your API key stays the same, so your code works again as soon as you resume.
+```
+
+Pausing keeps your API key. Resume at [earningscall.biz/subscriptions](https://earningscall.biz/subscriptions) and the same key works again within seconds, with no change to your code or configuration.
+
+If your application shows its own message, the error carries the link:
+
+```typescript
+import { getCompany, SubscriptionPausedError } from "earningscall";
+
+try {
+  const company = await getCompany({ symbol: "AAPL" });
+} catch (error) {
+  if (error instanceof SubscriptionPausedError) {
+    console.log(`Paused. Resume here: ${error.resumeUrl}`);
+  }
+}
+```
+
+`SubscriptionPausedError` is not an `InsufficientApiAccessError`, so code that skips companies outside your plan will not silently skip everything while you are paused.

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.1.0](https://github.com/EarningsCall/earningscall-js/compare/v2.0.4...v2.1.0) (2026-12-08)
+
+-   Add `SubscriptionPausedError`. When the API refuses a key because its subscription is paused (HTTP 403 with `x-error-code: subscription_paused`), every call now throws it with the server's message, which links to the resume page, and a reminder that the API key is unchanged. It carries `resumeUrl`, `documentationUrl`, and `requestId`. Previously a paused customer saw "Insufficient API access rights", or "Your plan does not include Enhanced Transcript Data. Upgrade your plan" from the enhanced transcript methods.
+-   `SubscriptionPausedError` extends `ClientError` but deliberately not `InsufficientApiAccessError`, so handlers that skip resources outside a plan do not swallow a pause, which refuses every request.
+-   Export the error classes (`ClientError`, `InsufficientApiAccessError`, `SubscriptionPausedError`, and the rest) from the package, so they can be used with `instanceof`.
+
 ## [2.0.4](https://github.com/EarningsCall/earningscall-js/compare/v2.0.3...v2.0.4) (2024-12-24)
 
 -   Add support for STO exchange.
