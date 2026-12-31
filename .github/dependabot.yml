@@ -1,0 +1,14 @@
+# One pull request for all security updates, instead of one per package.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    # Security updates only: this limit is for ordinary version updates and doesn't affect them.
+    open-pull-requests-limit: 0
+    groups:
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
