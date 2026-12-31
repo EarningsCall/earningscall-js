@@ -1,6 +1,6 @@
 {
   "name": "earningscall",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "The EarningsCall JavaScript library provides convenient access to the EarningsCall API.  It includes a pre-defined set of classes for API resources that initialize themselves dynamically from API responses.",
   "author": "EarningsCall <dev@earningscall.biz>",
   "main": "build/main/index.js",
@@ -108,6 +108,9 @@
   "jest": {
     "preset": "ts-jest",
     "testEnvironment": "node",
+    "setupFiles": [
+      "<rootDir>/jest.setup.js"
+    ],
     "testMatch": [
       "**/*.spec.ts",
       "!**/*.integration.spec.ts"

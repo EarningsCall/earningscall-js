@@ -177,7 +177,7 @@ describe('paused subscription', () => {
             error: 'Your plan does not include this data.',
             code: 'plan_restriction',
           }),
-          { status: 403, headers: { 'x-plan-name': 'basic' } },
+          { status: 403, headers: { 'x-plan-type': 'basic' } },
         ),
     });
     const company = await getCompany({ symbol: 'ABC' });

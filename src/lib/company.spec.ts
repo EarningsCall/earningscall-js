@@ -16,7 +16,7 @@ const symbolsResponseText =
   '1\tABC\tABC Test Company Inc.\t9\t30\n1\tDEF\tDEF Test Company Inc.\t9\t122';
 
 const demoSymbolsMock = {
-  url: 'https://v2.api.earningscall.biz/symbols-v2.txt?apikey=demo',
+  url: 'https://api.earningscall.dev/symbols-v2.txt?apikey=demo',
   result: {
     ok: true,
     status: 200,
@@ -88,24 +88,14 @@ const transcriptLevel2ResponseJson = {
   },
   speakers: [
     {
-      speaker: 'spk03',
+      speaker: { id: 'spk03', name: 'Operator', title: 'Host' },
       text: "Good day and welcome to the ABC Test Company Inc. Q1 FY 2022 earnings conference call. Today's call is being recorded. Please go ahead.",
     },
     {
-      speaker: 'spk15',
+      speaker: { id: 'spk15', name: 'John Smith', title: 'CEO' },
       text: 'Thank you. Good afternoon, and thank you for joining us. I am the awesome CEO John Smith.',
     },
   ],
-  speaker_name_map_v2: {
-    spk03: {
-      name: 'Operator',
-      title: 'Host',
-    },
-    spk15: {
-      name: 'John Smith',
-      title: 'CEO',
-    },
-  },
 };
 
 const transcriptLevel3ResponseJson = {
@@ -116,7 +106,7 @@ const transcriptLevel3ResponseJson = {
   },
   speakers: [
     {
-      speaker: 'spk03',
+      speaker: { id: 'spk03', name: 'Operator', title: 'Host' },
       words: [
         'Good',
         'day',
@@ -137,7 +127,7 @@ const transcriptLevel3ResponseJson = {
       ],
     },
     {
-      speaker: 'spk15',
+      speaker: { id: 'spk15', name: 'John Smith', title: 'CEO' },
       words: [
         'Thank',
         'you',
@@ -210,7 +200,7 @@ describe('company', () => {
   test('getCompany with invalid api key throws NotFoundError', async () => {
     setMockApiResponses([
       {
-        url: 'https://v2.api.earningscall.biz/symbols-v2.txt?apikey=INVALID_API_KEY',
+        url: 'https://api.earningscall.dev/symbols-v2.txt?apikey=INVALID_API_KEY',
         result: {
           ok: false,
           status: 401,
@@ -253,7 +243,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/events?apikey=demo&exchange=NASDAQ&symbol=ABC',
+        url: 'https://api.earningscall.dev/events?apikey=demo&exchange=NASDAQ&symbol=ABC',
         result: {
           ok: true,
           status: 200,
@@ -273,7 +263,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=WRONG_API_KEY&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=1',
+        url: 'https://api.earningscall.dev/transcript?apikey=WRONG_API_KEY&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=1',
         result: {
           ok: false,
           status: 401,
@@ -292,7 +282,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=1',
+        url: 'https://api.earningscall.dev/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=1',
         result: {
           ok: true,
           status: 404,
@@ -312,7 +302,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=2',
+        url: 'https://api.earningscall.dev/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=2',
         result: {
           ok: false,
           status: 429,
@@ -330,7 +320,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=2',
+        url: 'https://api.earningscall.dev/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=2',
         result: {
           ok: true,
           status: 404,
@@ -350,12 +340,12 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=2',
+        url: 'https://api.earningscall.dev/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=2',
         result: {
           ok: false,
           status: 403,
           headers: new Headers({
-            'x-plan-name': 'basic',
+            'x-plan-type': 'basic',
           }),
         },
       },
@@ -372,7 +362,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=1',
+        url: 'https://api.earningscall.dev/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=1',
         result: {
           ok: true,
           status: 200,
@@ -393,7 +383,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=3',
+        url: 'https://api.earningscall.dev/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=3',
         result: {
           ok: true,
           status: 404,
@@ -413,12 +403,12 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=3',
+        url: 'https://api.earningscall.dev/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=3',
         result: {
           ok: false,
           status: 403,
           headers: new Headers({
-            'x-plan-name': 'basic',
+            'x-plan-type': 'basic',
           }),
         },
       },
@@ -435,12 +425,12 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=BASIC_PLAN_API_KEY&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=4',
+        url: 'https://api.earningscall.dev/transcript?apikey=BASIC_PLAN_API_KEY&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=4',
         result: {
           ok: false,
           status: 403,
           headers: new Headers({
-            'x-plan-name': 'basic',
+            'x-plan-type': 'basic',
           }),
         },
       },
@@ -486,7 +476,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=1',
+        url: 'https://api.earningscall.dev/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=1',
         result: {
           ok: true,
           status: 200,
@@ -533,7 +523,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/symbols-v2.txt?apikey=My+Custom+API+Key',
+        url: 'https://api.earningscall.dev/symbols-v2.txt?apikey=My+Custom+API+Key',
         result: {
           ok: true,
           status: 200,
@@ -542,7 +532,7 @@ describe('company', () => {
         },
       },
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=My+Custom+API+Key&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=1',
+        url: 'https://api.earningscall.dev/transcript?apikey=My+Custom+API+Key&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=1',
         result: {
           ok: true,
           status: 200,
@@ -565,7 +555,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=2',
+        url: 'https://api.earningscall.dev/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=2',
         result: {
           ok: true,
           status: 200,
@@ -616,7 +606,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=3',
+        url: 'https://api.earningscall.dev/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=3',
         result: {
           ok: false,
           status: 429,
@@ -634,7 +624,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=3',
+        url: 'https://api.earningscall.dev/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=3',
         result: {
           ok: true,
           status: 200,
@@ -695,7 +685,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=4',
+        url: 'https://api.earningscall.dev/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=4',
         result: {
           ok: true,
           status: 404,
@@ -715,7 +705,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=4',
+        url: 'https://api.earningscall.dev/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=4',
         result: {
           ok: false,
           status: 429,
@@ -733,7 +723,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=4',
+        url: 'https://api.earningscall.dev/transcript?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1&level=4',
         result: {
           ok: true,
           status: 200,
@@ -772,7 +762,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/symbols/sp500.txt?apikey=demo',
+        url: 'https://api.earningscall.dev/symbols/sp500.txt?apikey=demo',
         result: {
           ok: true,
           status: 200,
@@ -788,7 +778,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/symbols/sp500.txt?apikey=demo',
+        url: 'https://api.earningscall.dev/symbols/sp500.txt?apikey=demo',
         result: {
           ok: true,
           status: 200,
@@ -819,7 +809,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/audio?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1',
+        url: 'https://api.earningscall.dev/audio?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1',
         result: {
           ok: false,
           status: 404,
@@ -836,7 +826,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/audio?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1',
+        url: 'https://api.earningscall.dev/audio?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1',
         result: {
           ok: false,
           status: 429,
@@ -854,7 +844,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/audio?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1',
+        url: 'https://api.earningscall.dev/audio?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1',
         result: {
           ok: true,
           status: 200,
@@ -889,7 +879,7 @@ describe('company', () => {
     setMockApiResponses([
       demoSymbolsMock,
       {
-        url: 'https://v2.api.earningscall.biz/audio?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1',
+        url: 'https://api.earningscall.dev/audio?apikey=demo&exchange=NASDAQ&symbol=ABC&year=2022&quarter=1',
         result: {
           ok: true,
           status: 200,
