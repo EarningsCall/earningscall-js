@@ -91,4 +91,19 @@ describe('api', () => {
       questions_and_answers: null,
     });
   });
+
+  test('EARNINGSCALL_API_BASE overrides the address', async () => {
+    mockTranscript({});
+    process.env.EARNINGSCALL_API_BASE = 'https://api.example.com';
+    try {
+      await jest.isolateModulesAsync(async () => {
+        const api = await import('./api');
+        await api.getTranscript('NASDAQ', 'ABC', 2022, 1, 1);
+      });
+    } finally {
+      delete process.env.EARNINGSCALL_API_BASE;
+    }
+    const url = (global.fetch as jest.Mock).mock.calls[0][0];
+    expect(url.origin).toBe('https://api.example.com');
+  });
 });
