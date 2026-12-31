@@ -12,8 +12,11 @@ import {
 import { DownloadAudioFileResponse } from '../types';
 import os from 'os';
 
-const DOMAIN = 'earningscall.biz';
-const API_BASE = `https://v2.api.${DOMAIN}`;
+const API_BASE =
+  process.env.EARNINGSCALL_API_BASE || 'https://api.earningscall.dev';
+// The API answers in its newest format unless a request names one, so name the format
+// this library reads: a later format can't change what it returns.
+const API_SCHEMA_VERSION = 'v4';
 
 let _apiKey: string | undefined;
 
@@ -52,6 +55,7 @@ function getHeaders(): { [key: string]: string } {
   return {
     'User-Agent': getUserAgent(),
     'X-EarningsCall-Version': LIB_VERSION,
+    'X-API-Version-Schema': API_SCHEMA_VERSION,
   };
 }
 
@@ -117,6 +121,34 @@ export async function getEvents(
   return response.json();
 }
 
+type V4Transcript = {
+  level?: number;
+  speakers?: { speaker: { id: string; name?: string; title?: string } }[];
+};
+
+/**
+ * Keeps the shape this library has always returned. v4 puts each speaker's name and title
+ * inside `speaker`; here that is the speaker's id, with the names in `speaker_name_map_v2`.
+ * v4 also leaves out a field with no value, which used to be null.
+ */
+function fromV4(transcript: V4Transcript): unknown {
+  if (transcript.level === 4) {
+    return { questions_and_answers: null, ...transcript };
+  }
+  if (!transcript.speakers) {
+    return transcript;
+  }
+  const names: Record<string, { name: string; title: string | null }> = {};
+  const speakers = transcript.speakers.map((group) => {
+    const { id, name, title } = group.speaker;
+    if (name) {
+      names[id] = { name, title: title ?? null };
+    }
+    return { ...group, speaker: id };
+  });
+  return { ...transcript, speakers, speaker_name_map_v2: names };
+}
+
 export async function getTranscript(
   exchange: string,
   symbol: string,
@@ -133,7 +165,7 @@ export async function getTranscript(
     level: (level || 1).toString(),
   };
   const response = await doGet('transcript', params);
-  return response.json();
+  return fromV4((await response.json()) as V4Transcript);
 }
 
 export async function getSymbolsV2(): Promise<Response> {

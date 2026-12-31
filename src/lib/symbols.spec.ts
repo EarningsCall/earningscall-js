@@ -12,7 +12,7 @@ beforeAll(() => {
   global.fetch = jest.fn((url: URL) => {
     if (
       url.toString() ===
-      'https://v2.api.earningscall.biz/symbols-v2.txt?apikey=demo'
+      'https://api.earningscall.dev/symbols-v2.txt?apikey=demo'
     ) {
       return Promise.resolve({
         ok: true,
@@ -59,7 +59,7 @@ describe('symbols', () => {
     global.fetch = jest.fn((url: URL) => {
       if (
         url.toString() ===
-        'https://v2.api.earningscall.biz/symbols-v2.txt?apikey=demo'
+        'https://api.earningscall.dev/symbols-v2.txt?apikey=demo'
       ) {
         return Promise.resolve({
           ok: true,
@@ -82,7 +82,7 @@ describe('symbols', () => {
     global.fetch = jest.fn((url: URL) => {
       if (
         url.toString() ===
-        'https://v2.api.earningscall.biz/symbols-v2.txt?apikey=demo'
+        'https://api.earningscall.dev/symbols-v2.txt?apikey=demo'
       ) {
         numberOfSymbolsCalls++;
         return Promise.resolve({
@@ -120,7 +120,7 @@ describe('symbols', () => {
     global.fetch = jest.fn((url: URL) => {
       if (
         url.toString() ===
-        'https://v2.api.earningscall.biz/symbols-v2.txt?apikey=demo'
+        'https://api.earningscall.dev/symbols-v2.txt?apikey=demo'
       ) {
         numberOfSymbolsCalls++;
         return Promise.resolve({
@@ -139,7 +139,7 @@ describe('symbols', () => {
     global.fetch = jest.fn((url: URL) => {
       if (
         url.toString() ===
-        'https://v2.api.earningscall.biz/symbols-v2.txt?apikey=demo'
+        'https://api.earningscall.dev/symbols-v2.txt?apikey=demo'
       ) {
         numberOfSymbolsCalls++;
         return Promise.resolve({

@@ -40,10 +40,55 @@ describe('api', () => {
       expect.any(URL),
       expect.objectContaining({
         headers: expect.objectContaining({
+          'X-API-Version-Schema': 'v4',
           'X-EarningsCall-Version': expect.stringMatching(/^\d+\.\d+\.\d+$/),
           'User-Agent': expect.stringContaining('EarningsCallJavaScript/'),
         }),
       }),
     );
+  });
+
+  const mockTranscript = (transcript: unknown) => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers(),
+      json: jest.fn().mockResolvedValue(transcript),
+    });
+  };
+
+  test('getTranscript keeps speaker ids as strings, with names in speaker_name_map_v2', async () => {
+    mockTranscript({
+      level: 2,
+      speakers: [
+        { speaker: { id: 'spk03', name: 'Operator' }, text: 'a' },
+        { speaker: { id: 'spk15', name: 'Jo Smith', title: 'CEO' }, text: 'b' },
+        { speaker: { id: 'spk16' }, text: 'c' },
+        { speaker: { id: 'spk03', name: 'Operator' }, text: 'd' },
+      ],
+    });
+    expect(await getTranscript('NASDAQ', 'ABC', 2022, 1, 2)).toEqual({
+      level: 2,
+      speakers: [
+        { speaker: 'spk03', text: 'a' },
+        { speaker: 'spk15', text: 'b' },
+        { speaker: 'spk16', text: 'c' },
+        { speaker: 'spk03', text: 'd' },
+      ],
+      // No entry for spk16: nobody has been matched to that voice.
+      speaker_name_map_v2: {
+        spk03: { name: 'Operator', title: null },
+        spk15: { name: 'Jo Smith', title: 'CEO' },
+      },
+    });
+  });
+
+  test('getTranscript gives null for a call with no questions and answers', async () => {
+    mockTranscript({ level: 4, prepared_remarks: 'Hello' });
+    expect(await getTranscript('NASDAQ', 'ABC', 2022, 1, 4)).toEqual({
+      level: 4,
+      prepared_remarks: 'Hello',
+      questions_and_answers: null,
+    });
   });
 });
