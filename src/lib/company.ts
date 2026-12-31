@@ -128,7 +128,7 @@ export class Company {
 
   handleEnhancedTranscriptDataError(error: unknown) {
     if (error instanceof InsufficientApiAccessError) {
-      const planName = error.response.headers.get('X-Plan-Name');
+      const planName = error.response.headers.get('X-Plan-Type');
       throw new InsufficientApiAccessError(
         `Your plan (${planName}) does not include Enhanced Transcript Data. Upgrade your plan here: https://earningscall.biz/api-pricing`,
         error.response,

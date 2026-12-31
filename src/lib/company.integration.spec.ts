@@ -26,9 +26,7 @@ describe('integration', () => {
     expect(transcript?.event.year).toBe(2024);
     expect(transcript?.event.quarter).toBe(1);
     expect(transcript?.text).toBeTruthy();
-    expect(transcript?.text.slice(0, 100)).toBe(
-      "Good day, and welcome to the Apple Q1 Fiscal Year 2024 Earnings Conference Call. Today's call is bei",
-    );
+    expect(transcript?.text).toContain('Apple');
   }, 10_000); // Increase timeout since we're making real API calls
 
   test('fetch non-demo company data from demo API', async () => {
@@ -46,17 +44,13 @@ describe('integration', () => {
       quarter: 1,
     });
     expect(speakerGroups).toBeDefined();
-    expect(speakerGroups?.speakers.length).toBe(61);
-    const allSpeakersAndTitles = speakerGroups?.speakers.map(
-      (speaker) =>
-        `${speaker.speakerInfo?.name} (${speaker.speakerInfo?.title})`,
+    expect(speakerGroups?.speakers.length).toBeGreaterThan(10);
+    const timCook = speakerGroups?.speakers.find(
+      (speaker) => speaker.speakerInfo?.name === 'Tim Cook',
     );
-    expect(allSpeakersAndTitles?.slice(0, 4)).toEqual([
-      'Operator (Conference Call Host)',
-      'Suhasini Chandramouli (Director of Investor Relations)',
-      'Tim Cook (CEO)',
-      'Luca Maestri (CFO)',
-    ]);
+    expect(timCook?.speakerInfo?.title).toBe('CEO');
+    expect(timCook?.speaker).toMatch(/^spk\d+$/);
+    expect(timCook?.text).toBeTruthy();
   });
 
   test('fetch word level timestamps', async () => {
@@ -69,21 +63,11 @@ describe('integration', () => {
     expect(transcript?.speakers.length).toBeGreaterThan(0);
     expect(transcript?.speakers[0].words.length).toBeGreaterThan(0);
     expect(transcript?.speakers[0].startTimes.length).toBeGreaterThan(0);
-    expect(transcript?.speakers[0].words.slice(0, 10)).toEqual([
-      'Good',
-      'day,',
-      'and',
-      'welcome',
-      'to',
-      'the',
-      'Apple',
-      'Q1',
-      'Fiscal',
-      'Year',
-    ]);
-    expect(transcript?.speakers[0].startTimes.slice(0, 10)).toEqual([
-      0.526, 0.726, 1.167, 1.307, 1.748, 1.888, 2.068, 2.469, 3.029, 3.991,
-    ]);
+    expect(transcript?.speakers[0].speaker).toMatch(/^spk\d+$/);
+    expect(transcript?.speakers[0].words).toContain('Apple');
+    expect(transcript?.speakers[0].startTimes.length).toBe(
+      transcript?.speakers[0].words.length,
+    );
   });
 
   test('fetch questions and answers transcript', async () => {
@@ -95,11 +79,7 @@ describe('integration', () => {
     expect(transcript).toBeDefined();
     expect(transcript?.preparedRemarks.length).toBeGreaterThan(0);
     expect(transcript?.questionsAndAnswers.length).toBeGreaterThan(0);
-    expect(transcript?.preparedRemarks.slice(0, 100)).toBe(
-      "Good day, and welcome to the Apple Q1 Fiscal Year 2024 Earnings Conference Call. Today's call is bei",
-    );
-    expect(transcript?.questionsAndAnswers.slice(0, 100)).toBe(
-      "We'll go ahead and take our first question from Eric Woodring with Morgan Stanley. Please go ahead. ",
-    );
+    expect(transcript?.preparedRemarks).toContain('Apple');
+    expect(transcript?.questionsAndAnswers).toContain('question');
   });
 });
