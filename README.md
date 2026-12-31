@@ -350,6 +350,8 @@ try {
 } catch (error) {
   if (error instanceof SubscriptionPausedError) {
     console.log(`Paused. Resume here: ${error.resumeUrl}`);
+  } else {
+    throw error;
   }
 }
 ```
