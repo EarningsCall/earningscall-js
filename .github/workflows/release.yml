@@ -59,6 +59,12 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')  # only publish to NPM on tag pushes
     needs: build
     runs-on: ubuntu-latest
+    # npm trusts this workflow by name (npmjs.com > earningscall > Settings > Trusted Publisher),
+    # so there is no token to store or renew. Renaming this file breaks publishing until the
+    # name is changed there too. https://docs.npmjs.com/trusted-publishers
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - uses: actions/checkout@v4
@@ -67,7 +73,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           registry-url: 'https://registry.npmjs.org'
-          node-version: 22.x
+          node-version: 24.x  # trusted publishing needs npm 11.5.1 or later; Node 22 comes with npm 10
 
       - run: npm install
       - name: Download all the Build Artifacts
@@ -79,8 +85,6 @@ jobs:
         run: |
           ls -la build/
       - run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   # publish-gpr:
   #   name: Publish on GPR
